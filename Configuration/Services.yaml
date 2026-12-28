@@ -1,0 +1,9 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    public: false
+
+  StraschekIo\FormStatusCodes\:
+    resource: '../Classes/*'
+    exclude: '../Classes/{FormAnswer,KeptAnswer}.php'

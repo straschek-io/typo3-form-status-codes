@@ -1,0 +1,8 @@
+prototypes:
+  standard:
+    formElementsDefinition:
+      Form:
+        rendererClassName: 'StraschekIo\FormStatusCodes\FormRenderer'
+    finishersDefinition:
+      Confirmation:
+        implementationClassName: 'StraschekIo\FormStatusCodes\ConfirmationFinisher'

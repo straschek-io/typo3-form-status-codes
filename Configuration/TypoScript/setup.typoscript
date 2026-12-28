@@ -1,0 +1,2 @@
+# Switches the package on for the site that imports this file
+plugin.tx_form.settings.yamlConfigurations.150 = EXT:form_status_codes/Configuration/Form/FormStatusCodes.yaml
