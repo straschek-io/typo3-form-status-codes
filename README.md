@@ -34,6 +34,30 @@ otherwise the browser does not scroll there.
 
 ## How it works
 
+Example: a contact form with the identifier `contact-12` on the page `/contact`.
+
+A visitor leaves the mail address empty. The answer is the page with the form
+and its messages, as before, only the status is different:
+
+```
+POST /contact?tx_form_formframework[action]=perform&…
+→ 422, page with the form and its messages
+```
+
+The visitor fills in the address and sends the form again. The finishers run,
+the mail goes out, and the browser is sent back to the page:
+
+```
+POST /contact?tx_form_formframework[action]=perform&…
+→ 303, Location: https://example.org/contact#contact-12
+
+GET /contact
+→ 200, page with the confirmation in place of the form
+
+GET /contact   (reload)
+→ 200, page with the empty form, nothing is sent again
+```
+
 `FormRenderer` and `ConfirmationFinisher` note in `FormAnswer`, a request
 attribute, what became of the form. `StatusCodeMiddleware` answers accordingly.
 
