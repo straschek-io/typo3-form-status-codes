@@ -36,7 +36,9 @@ is the only one every site needs; without it nothing changes.
 If EXT:form is already included as static template or site set, leave out the
 first line.
 
-The form needs the finisher `Confirmation`. In the form editor it is called
+The form needs the finisher that EXT:form ships as `Confirmation`. The name is
+fixed by TYPO3; this extension only replaces the class behind it, so a form that
+already has the finisher needs no change. In the form editor it is called
 "Confirmation message", in the file it looks like this:
 
 `fileadmin/form_definitions/contact.form.yaml`
