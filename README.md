@@ -81,8 +81,8 @@ plugin.tx_form.settings.yamlConfigurations.200 = EXT:my_sitepackage/Configuratio
 ### Only with Hotwired Turbo
 
 Remove `data-turbo="false"` from the form if you had set it: Turbo handles 303
-and 422 itself. It does not jump to the form after the redirect, though, the
-page stays at the top. If that matters, scroll there in your own script.
+and 422 itself. It drops the fragment, though, so the browser does not jump to
+the form. If that matters, scroll there in your own script.
 
 ## How it works
 
