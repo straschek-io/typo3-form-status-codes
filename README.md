@@ -15,48 +15,74 @@ extension the answers are:
 
 Runs on TYPO3 13.4 with PHP 8.2 to 8.5.
 
-## Installation
+## Setup
+
+Install the extension:
 
 ```
 composer require straschek-io/typo3-form-status-codes
 ```
 
-Nothing changes until a site switches it on in its TypoScript, after the setup
-of EXT:form:
+Then switch it on in the TypoScript setup of your sitepackage. The second line
+is the only one every site needs; without it nothing changes.
+
+`EXT:my_sitepackage/Configuration/TypoScript/setup.typoscript`
 
 ```
+@import 'EXT:form/Configuration/TypoScript/setup.typoscript'
 @import 'EXT:form_status_codes/Configuration/TypoScript/setup.typoscript'
 ```
 
-Form definitions and templates stay as they are. The redirect carries the form
-identifier as fragment. A custom template of the confirmation needs it as `id`,
-otherwise the browser does not scroll there.
+If EXT:form is already included as static template or site set, leave out the
+first line.
+
+The form needs the finisher `Confirmation`. In the form editor it is called
+"Confirmation message", in the file it looks like this:
+
+`fileadmin/form_definitions/contact.form.yaml`
+
+```yaml
+finishers:
+  -
+    identifier: Confirmation
+    options:
+      message: 'Thank you for your message.'
+  # the other finishers, such as the mail, stay as they are
+```
+
+### Only with your own confirmation template
+
+After sending, the browser jumps to the form identifier. The template of
+EXT:form has it as `id`, your own one needs it too:
+
+`EXT:my_sitepackage/Resources/Private/Form/Finishers/Confirmation/Confirmation.html`
+
+```html
+<div id="{form.identifier}">
+    {message -> f:format.nl2br()}
+</div>
+```
+
+### Only with your own form configuration
+
+This extension registers its YAML file under the key `150`. Give yours a higher
+one if it changes other settings of the form, and do not set
+`rendererClassName` of `Form` or `implementationClassName` of `Confirmation`
+in it, they belong to this extension:
+
+`EXT:my_sitepackage/Configuration/TypoScript/setup.typoscript`
+
+```
+plugin.tx_form.settings.yamlConfigurations.200 = EXT:my_sitepackage/Configuration/Form/MyForm.yaml
+```
+
+### Only with Hotwired Turbo
+
+Remove `data-turbo="false"` from the form if you had set it: Turbo handles 303
+and 422 itself. It does not jump to the form after the redirect, though, the
+page stays at the top. If that matters, scroll there in your own script.
 
 ## How it works
-
-Example: a contact form with the identifier `contact-12` on the page `/contact`.
-
-A visitor leaves the mail address empty. The answer is the page with the form
-and its messages, as before, only the status is different:
-
-```
-POST /contact?tx_form_formframework[action]=perform&…
-→ 422, page with the form and its messages
-```
-
-The visitor fills in the address and sends the form again. The finishers run,
-the mail goes out, and the browser is sent back to the page:
-
-```
-POST /contact?tx_form_formframework[action]=perform&…
-→ 303, Location: https://example.org/contact#contact-12
-
-GET /contact
-→ 200, page with the confirmation in place of the form
-
-GET /contact   (reload)
-→ 200, page with the empty form, nothing is sent again
-```
 
 `FormRenderer` and `ConfirmationFinisher` note in `FormAnswer`, a request
 attribute, what became of the form. `StatusCodeMiddleware` answers accordingly.
